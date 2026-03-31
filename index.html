@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Premier Travel House — Your Journey, Our Passion</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Cormorant Garamond', 'serif'],
+            body: ['Jost', 'sans-serif'],
+          },
+          colors: {
+            navy: { 900: '#07111e', 800: '#0d1f35', 700: '#12294a', 600: '#1a3760' },
+            gold: { DEFAULT: '#c8973a', light: '#e2b96a', dark: '#9e721f', pale: '#f5e8cc' },
+            cream: '#faf7f2',
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Jost', sans-serif; background: #faf7f2; color: #0d1f35; overflow-x: hidden; }
+
+    /* ─── NOISE TEXTURE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+      opacity: 0.4;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #07111e 0%, #12294a 55%, #1c3d6e 100%);
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 70% 40%, rgba(200,151,58,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-globe {
+      position: absolute;
+      right: -8vw; top: 50%; transform: translateY(-50%);
+      width: min(72vw, 820px); height: min(72vw, 820px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 38%, rgba(255,255,255,0.04) 0%, transparent 60%),
+                  conic-gradient(from 30deg, #0d1f35 0deg, #193356 120deg, #0d1f35 200deg, #1a3760 300deg, #0d1f35 360deg);
+      box-shadow: inset 0 0 120px rgba(200,151,58,0.08), 0 0 160px rgba(7,17,30,0.8);
+      opacity: 0.55;
+    }
+    /* Grid lines on globe */
+    .hero-globe::before, .hero-globe::after {
+      content: '';
+      position: absolute; inset: 0; border-radius: 50%;
+    }
+    .hero-globe::before {
+      background: repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(200,151,58,0.08) 40px),
+                  repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(200,151,58,0.08) 40px);
+    }
+    .hero-globe::after {
+      border: 1px solid rgba(200,151,58,0.15);
+      box-shadow: inset 0 0 80px rgba(200,151,58,0.05);
+    }
+
+    .gold-line {
+      display: block;
+      width: 64px; height: 2px;
+      background: linear-gradient(90deg, #c8973a, #e2b96a);
+      margin-bottom: 1.5rem;
+    }
+
+    /* ─── NAV ─── */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; }
+    nav.scrolled { background: rgba(7,17,30,0.95); backdrop-filter: blur(12px); box-shadow: 0 1px 0 rgba(200,151,58,0.2); }
+    .nav-link { position: relative; }
+    .nav-link::after { content: ''; position: absolute; bottom: -2px; left: 0; width: 0; height: 1px; background: #c8973a; transition: width .3s; }
+    .nav-link:hover::after { width: 100%; }
+
+    /* ─── CARDS ─── */
+    .service-card {
+      background: white;
+      border: 1px solid rgba(200,151,58,0.15);
+      transition: transform .3s ease, box-shadow .3s ease, border-color .3s;
+    }
+    .service-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px rgba(12,28,50,0.12);
+      border-color: rgba(200,151,58,0.5);
+    }
+    .service-card:hover .service-icon { background: #c8973a; color: white; }
+    .service-icon { transition: background .3s, color .3s; }
+
+    /* ─── DESTINATION CARDS ─── */
+    .dest-card { position: relative; overflow: hidden; cursor: pointer; }
+    .dest-card img { transition: transform .6s ease; }
+    .dest-card:hover img { transform: scale(1.07); }
+    .dest-card .overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(7,17,30,0.85) 0%, transparent 55%);
+      transition: opacity .3s;
+    }
+    .dest-card:hover .overlay { opacity: 0.9; }
+
+    /* ─── SECTION DIVIDER ─── */
+    .divider {
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(200,151,58,0.4), transparent);
+    }
+
+    /* ─── TICKER ─── */
+    .ticker-wrap { overflow: hidden; }
+    .ticker-inner { display: flex; width: max-content; animation: ticker 28s linear infinite; }
+    @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes float { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-12px); } }
+
+    .anim-fade-up { animation: fadeUp .8s ease both; }
+    .anim-d1 { animation-delay: .15s; }
+    .anim-d2 { animation-delay: .3s; }
+    .anim-d3 { animation-delay: .45s; }
+    .anim-d4 { animation-delay: .6s; }
+
+    .float-anim { animation: float 5s ease-in-out infinite; }
+
+    /* ─── GOLD BUTTON ─── */
+    .btn-gold {
+      background: linear-gradient(135deg, #c8973a, #e2b96a);
+      color: #07111e; font-weight: 600; letter-spacing: .06em;
+      transition: transform .2s, box-shadow .2s;
+      box-shadow: 0 4px 20px rgba(200,151,58,0.3);
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(200,151,58,0.45); }
+
+    .btn-outline {
+      border: 1px solid rgba(200,151,58,0.6); color: #e2b96a;
+      transition: background .2s, color .2s;
+    }
+    .btn-outline:hover { background: rgba(200,151,58,0.1); }
+
+    /* ─── STATS ─── */
+    .stat-num { font-family: 'Cormorant Garamond', serif; }
+
+    /* ─── FORM ─── */
+    .form-field {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(200,151,58,0.25);
+      color: white; transition: border-color .2s;
+    }
+    .form-field:focus { outline: none; border-color: #c8973a; background: rgba(255,255,255,0.08); }
+    .form-field::placeholder { color: rgba(255,255,255,0.35); }
+
+    /* scroll-reveal */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ NAV ═══════════════════════════ -->
+<nav id="mainNav" class="py-4 transition-all duration-300">
+  <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-3 group">
+      <div class="w-10 h-10 rounded-full border border-gold/50 flex items-center justify-center bg-navy-800/60">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8973a" stroke-width="1.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="font-display text-white text-lg leading-tight tracking-wide font-semibold">Premier Travel</div>
+        <div class="text-gold text-[10px] tracking-[0.25em] uppercase font-body font-light">House</div>
+      </div>
+    </a>
+    <!-- Links -->
+    <div class="hidden md:flex items-center gap-8 text-sm text-white/75 font-body tracking-wide">
+      <a href="#services" class="nav-link hover:text-gold transition-colors">Services</a>
+      <a href="#destinations" class="nav-link hover:text-gold transition-colors">Destinations</a>
+      <a href="#packages" class="nav-link hover:text-gold transition-colors">Packages</a>
+      <a href="#about" class="nav-link hover:text-gold transition-colors">About</a>
+      <a href="#contact" class="nav-link hover:text-gold transition-colors">Contact</a>
+    </div>
+    <a href="#contact" class="btn-gold px-5 py-2.5 text-sm rounded font-body uppercase tracking-widest hidden md:inline-block">
+      Book Now
+    </a>
+    <!-- Mobile menu btn -->
+    <button id="mobileBtn" class="md:hidden text-white p-2">
+      <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+      </svg>
+    </button>
+  </div>
+  <!-- Mobile menu -->
+  <div id="mobileMenu" class="hidden md:hidden bg-navy-900/98 backdrop-blur-md px-6 py-4 space-y-3">
+    <a href="#services" class="block text-white/80 py-2 border-b border-white/5 text-sm font-body">Services</a>
+    <a href="#destinations" class="block text-white/80 py-2 border-b border-white/5 text-sm font-body">Destinations</a>
+    <a href="#packages" class="block text-white/80 py-2 border-b border-white/5 text-sm font-body">Packages</a>
+    <a href="#about" class="block text-white/80 py-2 border-b border-white/5 text-sm font-body">About</a>
+    <a href="#contact" class="block text-white/80 py-2 text-sm font-body">Contact</a>
+    <a href="#contact" class="btn-gold block text-center px-5 py-2.5 text-sm rounded font-body uppercase tracking-widest mt-2">Book Now</a>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════ HERO ═══════════════════════════ -->
+<section class="hero flex items-center relative">
+  <div class="hero-globe float-anim"></div>
+  <!-- Stars -->
+  <div class="absolute inset-0 pointer-events-none overflow-hidden">
+    <div style="position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;top:15%;left:10%;opacity:.6;"></div>
+    <div style="position:absolute;width:1px;height:1px;background:#fff;border-radius:50%;top:25%;left:20%;opacity:.4;"></div>
+    <div style="position:absolute;width:2px;height:2px;background:#c8973a;border-radius:50%;top:40%;left:5%;opacity:.5;"></div>
+    <div style="position:absolute;width:1px;height:1px;background:#fff;border-radius:50%;top:60%;left:15%;opacity:.3;"></div>
+    <div style="position:absolute;width:3px;height:3px;background:#fff;border-radius:50%;top:10%;left:40%;opacity:.2;"></div>
+    <div style="position:absolute;width:1px;height:1px;background:#e2b96a;border-radius:50%;top:75%;left:30%;opacity:.5;"></div>
+    <div style="position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;top:20%;left:55%;opacity:.15;"></div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-6 pt-32 pb-24 relative z-10 w-full">
+    <div class="max-w-xl">
+      <span class="gold-line anim-fade-up"></span>
+      <p class="text-gold text-xs uppercase tracking-[0.3em] font-body font-light mb-4 anim-fade-up">Welcome to Premier Travel House</p>
+      <h1 class="font-display text-white text-5xl md:text-7xl font-light leading-[1.08] mb-6 anim-fade-up anim-d1">
+        The World<br/>
+        <em class="text-gold-light">Awaits</em><br/>
+        <span class="font-semibold">You.</span>
+      </h1>
+      <p class="text-white/60 font-body font-light text-base md:text-lg leading-relaxed mb-10 max-w-md anim-fade-up anim-d2">
+        From flight tickets to dream holiday packages — we craft seamless journeys for every kind of traveller, everywhere in the world.
+      </p>
+      <div class="flex flex-wrap gap-4 anim-fade-up anim-d3">
+        <a href="#contact" class="btn-gold px-8 py-3.5 rounded font-body text-sm uppercase tracking-widest">
+          Plan Your Trip
+        </a>
+        <a href="#services" class="btn-outline px-8 py-3.5 rounded font-body text-sm uppercase tracking-widest">
+          Our Services
+        </a>
+      </div>
+
+      <!-- Quick stats -->
+      <div class="flex gap-10 mt-14 pt-10 border-t border-white/10 anim-fade-up anim-d4">
+        <div>
+          <div class="stat-num text-white text-3xl font-light">15+</div>
+          <div class="text-white/40 text-xs uppercase tracking-widest font-body mt-1">Years Experience</div>
+        </div>
+        <div>
+          <div class="stat-num text-white text-3xl font-light">50K+</div>
+          <div class="text-white/40 text-xs uppercase tracking-widest font-body mt-1">Happy Travellers</div>
+        </div>
+        <div>
+          <div class="stat-num text-white text-3xl font-light">120+</div>
+          <div class="text-white/40 text-xs uppercase tracking-widest font-body mt-1">Destinations</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scroll hint -->
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-40 animate-bounce">
+    <span class="text-white/60 text-[10px] tracking-widest uppercase font-body">Scroll</span>
+    <svg width="16" height="16" fill="none" stroke="#c8973a" stroke-width="2"><path d="M8 3v10M4 9l4 4 4-4"/></svg>
+  </div>
+</section>
+
+<!-- ═══════════════════ TICKER STRIP ═══════════════════ -->
+<div class="bg-gold py-3 ticker-wrap overflow-hidden">
+  <div class="ticker-inner">
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ International Flights</span>
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ Domestic Flights</span>
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ Visa Services</span>
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ Group Bookings</span>
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ Hotel Bookings</span>
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ Holiday Packages</span>
+    <!-- duplicate for seamless loop -->
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ International Flights</span>
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ Domestic Flights</span>
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ Visa Services</span>
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ Group Bookings</span>
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ Hotel Bookings</span>
+    <span class="text-navy-900 text-xs uppercase tracking-[0.2em] font-body font-semibold px-8">✦ Holiday Packages</span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ SERVICES ═══════════════════════════ -->
+<section id="services" class="py-28 bg-cream">
+  <div class="max-w-7xl mx-auto px-6">
+    <!-- Heading -->
+    <div class="text-center mb-20 reveal">
+      <p class="text-gold text-xs uppercase tracking-[0.3em] font-body mb-3">What We Offer</p>
+      <h2 class="font-display text-navy-800 text-4xl md:text-5xl font-light mb-4">
+        Complete Travel <em class="text-gold">Solutions</em>
+      </h2>
+      <div class="divider max-w-xs mx-auto mt-6">
+        <span class="text-gold/50 text-lg">✦</span>
+      </div>
+    </div>
+
+    <!-- Service cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- 1 -->
+      <div class="service-card rounded-xl p-8 reveal" style="transition-delay:.05s">
+        <div class="service-icon w-14 h-14 rounded-full bg-gold/10 text-gold flex items-center justify-center mb-6">
+          <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M21.5 12A9.5 9.5 0 1112 2.5M22 2l-10 10M15 2h7v7"/>
+          </svg>
+        </div>
+        <h3 class="font-display text-navy-800 text-2xl font-semibold mb-3">International Flights</h3>
+        <p class="text-navy-700/60 text-sm font-body leading-relaxed">Best fares on worldwide routes. We search across all major airlines to get you the most competitive prices for international travel.</p>
+        <div class="mt-6 text-gold text-xs uppercase tracking-widest font-body flex items-center gap-2 cursor-pointer hover:gap-3 transition-all">Explore <span>→</span></div>
+      </div>
+
+      <!-- 2 -->
+      <div class="service-card rounded-xl p-8 reveal" style="transition-delay:.1s">
+        <div class="service-icon w-14 h-14 rounded-full bg-gold/10 text-gold flex items-center justify-center mb-6">
+          <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 12h18M3 6h18M3 18h18"/><circle cx="12" cy="12" r="9"/>
+          </svg>
+        </div>
+        <h3 class="font-display text-navy-800 text-2xl font-semibold mb-3">Domestic Flights</h3>
+        <p class="text-navy-700/60 text-sm font-body leading-relaxed">Hassle-free domestic bookings across all major Indian cities. Quick confirmations, flexible dates, group discounts available.</p>
+        <div class="mt-6 text-gold text-xs uppercase tracking-widest font-body flex items-center gap-2 cursor-pointer hover:gap-3 transition-all">Explore <span>→</span></div>
+      </div>
+
+      <!-- 3 -->
+      <div class="service-card rounded-xl p-8 reveal" style="transition-delay:.15s">
+        <div class="service-icon w-14 h-14 rounded-full bg-gold/10 text-gold flex items-center justify-center mb-6">
+          <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="5" width="20" height="16" rx="2"/><path d="M16 5V3a1 1 0 00-1-1H9a1 1 0 00-1 1v2M12 12h.01M8 12h.01M16 12h.01"/>
+          </svg>
+        </div>
+        <h3 class="font-display text-navy-800 text-2xl font-semibold mb-3">Visa Services</h3>
+        <p class="text-navy-700/60 text-sm font-body leading-relaxed">Expert visa assistance for 50+ countries. From documentation to application tracking — we handle all the paperwork for you.</p>
+        <div class="mt-6 text-gold text-xs uppercase tracking-widest font-body flex items-center gap-2 cursor-pointer hover:gap-3 transition-all">Explore <span>→</span></div>
+      </div>
+
+      <!-- 4 -->
+      <div class="service-card rounded-xl p-8 reveal" style="transition-delay:.2s">
+        <div class="service-icon w-14 h-14 rounded-full bg-gold/10 text-gold flex items-center justify-center mb-6">
+          <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+          </svg>
+        </div>
+        <h3 class="font-display text-navy-800 text-2xl font-semibold mb-3">Group Booking</h3>
+        <p class="text-navy-700/60 text-sm font-body leading-relaxed">Family trips, corporate travel, pilgrimages, school tours — customised group packages with special fares and dedicated support.</p>
+        <div class="mt-6 text-gold text-xs uppercase tracking-widest font-body flex items-center gap-2 cursor-pointer hover:gap-3 transition-all">Explore <span>→</span></div>
+      </div>
+
+      <!-- 5 -->
+      <div class="service-card rounded-xl p-8 reveal" style="transition-delay:.25s">
+        <div class="service-icon w-14 h-14 rounded-full bg-gold/10 text-gold flex items-center justify-center mb-6">
+          <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </div>
+        <h3 class="font-display text-navy-800 text-2xl font-semibold mb-3">Hotel Booking</h3>
+        <p class="text-navy-700/60 text-sm font-body leading-relaxed">Budget to luxury — we book hotels worldwide at unbeatable prices. Handpicked properties with guaranteed best rates and instant confirmation.</p>
+        <div class="mt-6 text-gold text-xs uppercase tracking-widest font-body flex items-center gap-2 cursor-pointer hover:gap-3 transition-all">Explore <span>→</span></div>
+      </div>
+
+      <!-- 6 -->
+      <div class="service-card rounded-xl p-8 reveal" style="transition-delay:.3s">
+        <div class="service-icon w-14 h-14 rounded-full bg-gold/10 text-gold flex items-center justify-center mb-6">
+          <svg width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 010 20M12 2a15.3 15.3 0 000 20"/>
+          </svg>
+        </div>
+        <h3 class="font-display text-navy-800 text-2xl font-semibold mb-3">Holiday Packages</h3>
+        <p class="text-navy-700/60 text-sm font-body leading-relaxed">All-inclusive holiday packages tailored to your dream. Beach escapes, mountain retreats, cultural tours — perfectly planned, stress-free.</p>
+        <div class="mt-6 text-gold text-xs uppercase tracking-widest font-body flex items-center gap-2 cursor-pointer hover:gap-3 transition-all">Explore <span>→</span></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ DESTINATIONS ═══════════════════════════ -->
+<section id="destinations" class="py-28 bg-navy-900 relative overflow-hidden">
+  <div class="absolute inset-0 opacity-5" style="background-image:repeating-linear-gradient(0deg,#c8973a,#c8973a 1px,transparent 1px,transparent 60px),repeating-linear-gradient(90deg,#c8973a,#c8973a 1px,transparent 1px,transparent 60px);"></div>
+
+  <div class="max-w-7xl mx-auto px-6 relative z-10">
+    <div class="text-center mb-16 reveal">
+      <p class="text-gold text-xs uppercase tracking-[0.3em] font-body mb-3">Where Will You Go?</p>
+      <h2 class="font-display text-white text-4xl md:text-5xl font-light">
+        Popular <em class="text-gold">Destinations</em>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Destination: Dubai -->
+      <div class="dest-card rounded-xl overflow-hidden h-80 reveal">
+        <img src="https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=800&q=80" alt="Dubai" class="w-full h-full object-cover"/>
+        <div class="overlay"></div>
+        <div class="absolute bottom-0 left-0 p-6">
+          <div class="text-gold text-xs uppercase tracking-widest font-body mb-1">UAE</div>
+          <div class="font-display text-white text-3xl font-semibold">Dubai</div>
+          <div class="text-white/60 text-sm font-body mt-1">From ₹28,000</div>
+        </div>
+        <div class="absolute top-4 right-4 bg-gold text-navy-900 text-[10px] font-body font-bold uppercase tracking-widest px-3 py-1 rounded-full">Popular</div>
+      </div>
+
+      <!-- Destination: Thailand -->
+      <div class="dest-card rounded-xl overflow-hidden h-80 reveal" style="transition-delay:.08s">
+        <img src="https://images.unsplash.com/photo-1552465011-b4e21bf6e79a?w=800&q=80" alt="Thailand" class="w-full h-full object-cover"/>
+        <div class="overlay"></div>
+        <div class="absolute bottom-0 left-0 p-6">
+          <div class="text-gold text-xs uppercase tracking-widest font-body mb-1">Thailand</div>
+          <div class="font-display text-white text-3xl font-semibold">Bangkok</div>
+          <div class="text-white/60 text-sm font-body mt-1">From ₹22,000</div>
+        </div>
+      </div>
+
+      <!-- Destination: Maldives -->
+      <div class="dest-card rounded-xl overflow-hidden h-80 reveal" style="transition-delay:.16s">
+        <img src="https://images.unsplash.com/photo-1540202404-a2f29016b523?w=800&q=80" alt="Maldives" class="w-full h-full object-cover"/>
+        <div class="overlay"></div>
+        <div class="absolute bottom-0 left-0 p-6">
+          <div class="text-gold text-xs uppercase tracking-widest font-body mb-1">Maldives</div>
+          <div class="font-display text-white text-3xl font-semibold">Malé</div>
+          <div class="text-white/60 text-sm font-body mt-1">From ₹65,000</div>
+        </div>
+        <div class="absolute top-4 right-4 bg-white/10 backdrop-blur text-white text-[10px] font-body uppercase tracking-widest px-3 py-1 rounded-full border border-white/20">Honeymoon</div>
+      </div>
+
+      <!-- Destination: Singapore -->
+      <div class="dest-card rounded-xl overflow-hidden h-72 reveal" style="transition-delay:.12s">
+        <img src="https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&q=80" alt="Singapore" class="w-full h-full object-cover"/>
+        <div class="overlay"></div>
+        <div class="absolute bottom-0 left-0 p-6">
+          <div class="text-gold text-xs uppercase tracking-widest font-body mb-1">Singapore</div>
+          <div class="font-display text-white text-3xl font-semibold">Singapore</div>
+          <div class="text-white/60 text-sm font-body mt-1">From ₹35,000</div>
+        </div>
+      </div>
+
+      <!-- Destination: Europe -->
+      <div class="dest-card rounded-xl overflow-hidden h-72 reveal" style="transition-delay:.2s">
+        <img src="https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=800&q=80" alt="Paris" class="w-full h-full object-cover"/>
+        <div class="overlay"></div>
+        <div class="absolute bottom-0 left-0 p-6">
+          <div class="text-gold text-xs uppercase tracking-widest font-body mb-1">France</div>
+          <div class="font-display text-white text-3xl font-semibold">Paris</div>
+          <div class="text-white/60 text-sm font-body mt-1">From ₹75,000</div>
+        </div>
+      </div>
+
+      <!-- Destination: Kashmir -->
+      <div class="dest-card rounded-xl overflow-hidden h-72 reveal" style="transition-delay:.28s">
+        <img src="https://images.unsplash.com/photo-1566837945700-30057527ade0?w=800&q=80" alt="Kashmir" class="w-full h-full object-cover"/>
+        <div class="overlay"></div>
+        <div class="absolute bottom-0 left-0 p-6">
+          <div class="text-gold text-xs uppercase tracking-widest font-body mb-1">India</div>
+          <div class="font-display text-white text-3xl font-semibold">Kashmir</div>
+          <div class="text-white/60 text-sm font-body mt-1">From ₹18,000</div>
+        </div>
+        <div class="absolute top-4 right-4 bg-gold text-navy-900 text-[10px] font-body font-bold uppercase tracking-widest px-3 py-1 rounded-full">Domestic</div>
+      </div>
+    </div>
+
+    <div class="text-center mt-12 reveal">
+      <a href="#contact" class="btn-outline inline-block px-10 py-3.5 rounded font-body text-sm uppercase tracking-widest">
+        View All Destinations
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ WHY US ═══════════════════════════ -->
+<section id="about" class="py-28 bg-cream">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <!-- Left: image collage -->
+      <div class="relative reveal">
+        <div class="relative w-full aspect-[4/5] max-w-sm mx-auto lg:mx-0">
+          <div class="absolute inset-0 bg-navy-700 rounded-2xl" style="transform: rotate(3deg);"></div>
+          <div class="absolute inset-0 bg-navy-800 rounded-2xl" style="transform: rotate(-2deg);"></div>
+          <div class="relative z-10 rounded-2xl overflow-hidden h-full bg-navy-700 flex items-center justify-center">
+            <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80" alt="Travel" class="w-full h-full object-cover"/>
+          </div>
+          <!-- Badge -->
+          <div class="absolute -right-8 -bottom-8 bg-white rounded-2xl p-5 shadow-2xl z-20 border border-gold/10">
+            <div class="font-display text-navy-900 text-4xl font-semibold">15<span class="text-gold">+</span></div>
+            <div class="text-navy-700/60 text-xs uppercase tracking-widest font-body mt-1">Years of Trust</div>
+          </div>
+          <!-- Badge 2 -->
+          <div class="absolute -left-6 top-10 bg-gold rounded-xl p-4 shadow-xl z-20">
+            <svg width="28" height="28" fill="none" stroke="#07111e" stroke-width="2">
+              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: content -->
+      <div class="reveal" style="transition-delay:.15s">
+        <p class="text-gold text-xs uppercase tracking-[0.3em] font-body mb-3">Why Choose Us</p>
+        <h2 class="font-display text-navy-800 text-4xl md:text-5xl font-light leading-tight mb-6">
+          Travel With<br/>
+          <em class="text-gold">Confidence</em> &<br/>
+          Comfort
+        </h2>
+        <p class="text-navy-700/60 font-body text-sm leading-relaxed mb-8 max-w-md">
+          At Premier Travel House, we believe every journey should be extraordinary. With over 15 years of experience, we've helped over 50,000 travellers explore the world — seamlessly, affordably, and memorably.
+        </p>
+
+        <div class="space-y-5">
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-gold/10 text-gold flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <div>
+              <div class="font-body font-semibold text-navy-800 mb-1">Best Price Guarantee</div>
+              <p class="text-navy-700/55 text-sm font-body">We match any lower price you find. Your budget is always in safe hands with us.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-gold/10 text-gold flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <div>
+              <div class="font-body font-semibold text-navy-800 mb-1">24/7 Dedicated Support</div>
+              <p class="text-navy-700/55 text-sm font-body">Our travel experts are always available — before, during, and after your trip.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-gold/10 text-gold flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <div>
+              <div class="font-body font-semibold text-navy-800 mb-1">Personalised Itineraries</div>
+              <p class="text-navy-700/55 text-sm font-body">Every trip is uniquely tailored to your preferences, budget and travel style.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-10 h-10 rounded-full bg-gold/10 text-gold flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <div>
+              <div class="font-body font-semibold text-navy-800 mb-1">Visa Success Rate</div>
+              <p class="text-navy-700/55 text-sm font-body">98% visa approval rate with our expert documentation and submission service.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ PACKAGES ═══════════════════════════ -->
+<section id="packages" class="py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="text-center mb-16 reveal">
+      <p class="text-gold text-xs uppercase tracking-[0.3em] font-body mb-3">Ready To Book</p>
+      <h2 class="font-display text-navy-800 text-4xl md:text-5xl font-light">
+        Featured <em class="text-gold">Packages</em>
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+      <!-- Package 1 -->
+      <div class="border border-gray-100 rounded-2xl overflow-hidden hover:shadow-2xl transition-shadow duration-300 reveal">
+        <div class="relative h-52 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=700&q=80" alt="Kerala" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/>
+          <div class="absolute top-4 left-4 bg-white/90 backdrop-blur rounded-full px-3 py-1 text-xs font-body font-semibold text-navy-800 uppercase tracking-wider">5 Days</div>
+        </div>
+        <div class="p-6">
+          <div class="text-gold text-[10px] uppercase tracking-widest font-body mb-2">Domestic</div>
+          <h3 class="font-display text-navy-800 text-2xl font-semibold mb-2">Kerala Backwaters</h3>
+          <p class="text-navy-700/55 text-sm font-body leading-relaxed mb-4">Explore the lush backwaters of God's Own Country. Houseboat stay, Ayurveda spa, and spice garden tours.</p>
+          <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+            <div>
+              <div class="text-navy-700/40 text-xs font-body">Starting from</div>
+              <div class="font-display text-navy-900 text-2xl font-semibold">₹14,999<span class="text-sm text-navy-700/40 font-body">/person</span></div>
+            </div>
+            <a href="#contact" class="btn-gold px-5 py-2 rounded text-xs font-body uppercase tracking-widest">Book</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Package 2 — Featured -->
+      <div class="rounded-2xl overflow-hidden bg-navy-900 ring-2 ring-gold hover:shadow-2xl transition-shadow duration-300 reveal relative" style="transition-delay:.1s">
+        <div class="absolute top-5 right-5 z-10 bg-gold text-navy-900 text-[10px] font-body font-bold uppercase tracking-widest px-3 py-1 rounded-full">Best Seller</div>
+        <div class="relative h-52 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1492571350019-22de08371fd3?w=700&q=80" alt="Bali" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/>
+          <div class="absolute top-4 left-4 bg-white/90 backdrop-blur rounded-full px-3 py-1 text-xs font-body font-semibold text-navy-800 uppercase tracking-wider">7 Days</div>
+        </div>
+        <div class="p-6">
+          <div class="text-gold text-[10px] uppercase tracking-widest font-body mb-2">International</div>
+          <h3 class="font-display text-white text-2xl font-semibold mb-2">Bali Bliss Package</h3>
+          <p class="text-white/50 text-sm font-body leading-relaxed mb-4">Temples, rice terraces, beach clubs and spa retreats. Flights, hotel & transfers all included.</p>
+          <div class="flex items-center justify-between pt-4 border-t border-white/10">
+            <div>
+              <div class="text-white/35 text-xs font-body">Starting from</div>
+              <div class="font-display text-white text-2xl font-semibold">₹42,999<span class="text-sm text-white/40 font-body">/person</span></div>
+            </div>
+            <a href="#contact" class="btn-gold px-5 py-2 rounded text-xs font-body uppercase tracking-widest">Book</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Package 3 -->
+      <div class="border border-gray-100 rounded-2xl overflow-hidden hover:shadow-2xl transition-shadow duration-300 reveal" style="transition-delay:.2s">
+        <div class="relative h-52 overflow-hidden">
+          <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?w=700&q=80" alt="Turkey" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500"/>
+          <div class="absolute top-4 left-4 bg-white/90 backdrop-blur rounded-full px-3 py-1 text-xs font-body font-semibold text-navy-800 uppercase tracking-wider">8 Days</div>
+        </div>
+        <div class="p-6">
+          <div class="text-gold text-[10px] uppercase tracking-widest font-body mb-2">International</div>
+          <h3 class="font-display text-navy-800 text-2xl font-semibold mb-2">Turkey Discovery</h3>
+          <p class="text-navy-700/55 text-sm font-body leading-relaxed mb-4">Istanbul's historic mosques, Cappadocia balloon rides, and Aegean coastal cruises. Unforgettable.</p>
+          <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+            <div>
+              <div class="text-navy-700/40 text-xs font-body">Starting from</div>
+              <div class="font-display text-navy-900 text-2xl font-semibold">₹68,999<span class="text-sm text-navy-700/40 font-body">/person</span></div>
+            </div>
+            <a href="#contact" class="btn-gold px-5 py-2 rounded text-xs font-body uppercase tracking-widest">Book</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ TESTIMONIALS ═══════════════════════════ -->
+<section class="py-20 bg-navy-800 relative overflow-hidden">
+  <div class="absolute inset-0 opacity-5" style="background: radial-gradient(ellipse 60% 80% at 50% 50%, #c8973a 0%, transparent 70%);"></div>
+  <div class="max-w-6xl mx-auto px-6 relative z-10">
+    <div class="text-center mb-14 reveal">
+      <p class="text-gold text-xs uppercase tracking-[0.3em] font-body mb-3">Testimonials</p>
+      <h2 class="font-display text-white text-4xl font-light">What Our <em class="text-gold">Travellers</em> Say</h2>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white/5 border border-white/10 rounded-xl p-7 reveal">
+        <div class="flex gap-1 mb-4">
+          <span class="text-gold">★★★★★</span>
+        </div>
+        <p class="text-white/70 text-sm font-body leading-relaxed italic mb-5">"Premier Travel House sorted our entire Europe trip — flights, visa, hotels, everything. Absolute zero stress. Will book with them every time."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gold/20 text-gold flex items-center justify-center font-display text-xl font-semibold">R</div>
+          <div>
+            <div class="text-white text-sm font-body font-semibold">Riya Kapoor</div>
+            <div class="text-white/40 text-xs font-body">Mumbai</div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-xl p-7 reveal" style="transition-delay:.1s">
+        <div class="flex gap-1 mb-4">
+          <span class="text-gold">★★★★★</span>
+        </div>
+        <p class="text-white/70 text-sm font-body leading-relaxed italic mb-5">"Got our Dubai visas approved in 3 days. The group booking for our company offsite was handled seamlessly. Highly professional team."</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gold/20 text-gold flex items-center justify-center font-display text-xl font-semibold">A</div>
+          <div>
+            <div class="text-white text-sm font-body font-semibold">Arjun Mehta</div>
+            <div class="text-white/40 text-xs font-body">Ahmedabad</div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white/5 border border-white/10 rounded-xl p-7 reveal" style="transition-delay:.2s">
+        <div class="flex gap-1 mb-4">
+          <span class="text-gold">★★★★★</span>
+        </div>
+        <p class="text-white/70 text-sm font-body leading-relaxed italic mb-5">"Our Bali honeymoon was absolutely perfect. Every detail was taken care of — the hotel upgrade was a lovely surprise. Thank you, Premier!"</p>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-gold/20 text-gold flex items-center justify-center font-display text-xl font-semibold">S</div>
+          <div>
+            <div class="text-white text-sm font-body font-semibold">Sneha & Rohan</div>
+            <div class="text-white/40 text-xs font-body">Pune</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ CONTACT ═══════════════════════════ -->
+<section id="contact" class="py-28 bg-navy-900 relative overflow-hidden">
+  <div class="absolute top-0 right-0 w-96 h-96 rounded-full opacity-5" style="background: radial-gradient(circle, #c8973a 0%, transparent 70%); transform: translate(40%, -40%);"></div>
+  <div class="max-w-5xl mx-auto px-6 relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
+      <!-- Left -->
+      <div class="reveal">
+        <p class="text-gold text-xs uppercase tracking-[0.3em] font-body mb-3">Get In Touch</p>
+        <h2 class="font-display text-white text-4xl md:text-5xl font-light leading-tight mb-6">
+          Start Your<br/>
+          <em class="text-gold">Journey</em><br/>Today
+        </h2>
+        <p class="text-white/50 text-sm font-body leading-relaxed mb-10 max-w-sm">
+          Tell us where you want to go. We'll take care of everything else. Reach out and our travel experts will connect with you shortly.
+        </p>
+        <!-- Contact info -->
+        <div class="space-y-5">
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-full border border-gold/30 flex items-center justify-center text-gold flex-shrink-0">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.63A2 2 0 012 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-white/40 text-[10px] uppercase tracking-widest font-body">Phone</div>
+              <div class="text-white text-sm font-body">+91 98765 43210</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-full border border-gold/30 flex items-center justify-center text-gold flex-shrink-0">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-white/40 text-[10px] uppercase tracking-widest font-body">Email</div>
+              <div class="text-white text-sm font-body">info@premiertravelhouse.in</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-4">
+            <div class="w-11 h-11 rounded-full border border-gold/30 flex items-center justify-center text-gold flex-shrink-0">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-white/40 text-[10px] uppercase tracking-widest font-body">Office</div>
+              <div class="text-white text-sm font-body">Mumbai, Maharashtra, India</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="bg-white/[0.04] border border-white/10 rounded-2xl p-8 reveal" style="transition-delay:.15s">
+        <h3 class="font-display text-white text-2xl font-light mb-6">Send Us an Enquiry</h3>
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="text-white/40 text-[10px] uppercase tracking-widest font-body block mb-1.5">First Name</label>
+              <input type="text" placeholder="Rahul" class="form-field w-full rounded-lg px-4 py-3 text-sm font-body"/>
+            </div>
+            <div>
+              <label class="text-white/40 text-[10px] uppercase tracking-widest font-body block mb-1.5">Last Name</label>
+              <input type="text" placeholder="Sharma" class="form-field w-full rounded-lg px-4 py-3 text-sm font-body"/>
+            </div>
+          </div>
+          <div>
+            <label class="text-white/40 text-[10px] uppercase tracking-widest font-body block mb-1.5">Email</label>
+            <input type="email" placeholder="rahul@example.com" class="form-field w-full rounded-lg px-4 py-3 text-sm font-body"/>
+          </div>
+          <div>
+            <label class="text-white/40 text-[10px] uppercase tracking-widest font-body block mb-1.5">Phone</label>
+            <input type="tel" placeholder="+91 98765 43210" class="form-field w-full rounded-lg px-4 py-3 text-sm font-body"/>
+          </div>
+          <div>
+            <label class="text-white/40 text-[10px] uppercase tracking-widest font-body block mb-1.5">Service Interested In</label>
+            <select class="form-field w-full rounded-lg px-4 py-3 text-sm font-body appearance-none">
+              <option value="" style="background:#0d1f35">Select a service</option>
+              <option style="background:#0d1f35">International Flights</option>
+              <option style="background:#0d1f35">Domestic Flights</option>
+              <option style="background:#0d1f35">Visa Services</option>
+              <option style="background:#0d1f35">Group Booking</option>
+              <option style="background:#0d1f35">Hotel Booking</option>
+              <option style="background:#0d1f35">Holiday Package</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-white/40 text-[10px] uppercase tracking-widest font-body block mb-1.5">Message</label>
+            <textarea rows="3" placeholder="Tell us about your trip..." class="form-field w-full rounded-lg px-4 py-3 text-sm font-body resize-none"></textarea>
+          </div>
+          <button class="btn-gold w-full py-3.5 rounded-lg font-body text-sm uppercase tracking-widest mt-2">
+            Send Enquiry
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════ FOOTER ═══════════════════════════ -->
+<footer class="bg-navy-900 border-t border-white/[0.07]">
+  <div class="max-w-7xl mx-auto px-6 py-16">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+      <!-- Brand -->
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-full border border-gold/50 flex items-center justify-center">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8973a" stroke-width="1.5">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-display text-white text-lg leading-tight font-semibold">Premier Travel House</div>
+            <div class="text-gold text-[10px] tracking-[0.25em] uppercase font-body font-light">Your Journey, Our Passion</div>
+          </div>
+        </div>
+        <p class="text-white/40 text-sm font-body leading-relaxed max-w-xs">
+          Crafting extraordinary travel experiences since 2009. Trusted by over 50,000 travellers across India and beyond.
+        </p>
+        <div class="flex gap-3 mt-6">
+          <a href="#" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/50 hover:text-gold hover:border-gold/50 transition-colors">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          </a>
+          <a href="#" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/50 hover:text-gold hover:border-gold/50 transition-colors">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+          </a>
+          <a href="#" class="w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/50 hover:text-gold hover:border-gold/50 transition-colors">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          </a>
+        </div>
+      </div>
+      <!-- Services -->
+      <div>
+        <div class="text-white/80 text-xs uppercase tracking-widest font-body font-semibold mb-5">Services</div>
+        <ul class="space-y-2.5 text-white/40 text-sm font-body">
+          <li><a href="#" class="hover:text-gold transition-colors">International Flights</a></li>
+          <li><a href="#" class="hover:text-gold transition-colors">Domestic Flights</a></li>
+          <li><a href="#" class="hover:text-gold transition-colors">Visa Services</a></li>
+          <li><a href="#" class="hover:text-gold transition-colors">Group Booking</a></li>
+          <li><a href="#" class="hover:text-gold transition-colors">Hotel Booking</a></li>
+          <li><a href="#" class="hover:text-gold transition-colors">Holiday Packages</a></li>
+        </ul>
+      </div>
+      <!-- Quick Links -->
+      <div>
+        <div class="text-white/80 text-xs uppercase tracking-widest font-body font-semibold mb-5">Company</div>
+        <ul class="space-y-2.5 text-white/40 text-sm font-body">
+          <li><a href="#about" class="hover:text-gold transition-colors">About Us</a></li>
+          <li><a href="#destinations" class="hover:text-gold transition-colors">Destinations</a></li>
+          <li><a href="#packages" class="hover:text-gold transition-colors">Packages</a></li>
+          <li><a href="#contact" class="hover:text-gold transition-colors">Contact</a></li>
+          <li><a href="#" class="hover:text-gold transition-colors">Privacy Policy</a></li>
+          <li><a href="#" class="hover:text-gold transition-colors">Terms of Service</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-white/[0.07] pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
+      <p class="text-white/30 text-xs font-body">© 2025 Premier Travel House. All rights reserved.</p>
+      <p class="text-white/20 text-xs font-body">Registered Travel Agency · IATA Accredited</p>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════ SCRIPTS ═══════════════ -->
+<script>
+  // Sticky nav
+  window.addEventListener('scroll', () => {
+    document.getElementById('mainNav').classList.toggle('scrolled', scrollY > 60);
+  });
+
+  // Mobile menu toggle
+  document.getElementById('mobileBtn').addEventListener('click', () => {
+    document.getElementById('mobileMenu').classList.toggle('hidden');
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Smooth anchor scrolls with offset for fixed nav
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      const id = a.getAttribute('href');
+      if (id === '#') return;
+      const el = document.querySelector(id);
+      if (el) {
+        e.preventDefault();
+        window.scrollTo({ top: el.offsetTop - 80, behavior: 'smooth' });
+        document.getElementById('mobileMenu').classList.add('hidden');
+      }
+    });
+  });
+</script>
+</body>
+</html>
